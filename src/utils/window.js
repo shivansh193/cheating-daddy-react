@@ -22,12 +22,13 @@ function createWindow(sendToRenderer, geminiSessionRef) {
         hasShadow: false,
         alwaysOnTop: true,
         webPreferences: {
-            nodeIntegration: true,
-            contextIsolation: false, // TODO: change to true
+            nodeIntegration: false,
+            contextIsolation: true,
             backgroundThrottling: false,
             enableBlinkFeatures: 'GetDisplayMedia',
             webSecurity: true,
             allowRunningInsecureContent: false,
+            preload: path.join(__dirname, '../preload.js')
         },
         backgroundColor: '#00000000',
     });
@@ -210,11 +211,7 @@ function updateGlobalShortcuts(keybinds, mainWindow, sendToRenderer, geminiSessi
                     // Determine the shortcut key format
                     const isMac = process.platform === 'darwin';
                     const shortcutKey = isMac ? 'cmd+enter' : 'ctrl+enter';
-
-                    // Use the new handleShortcut function
-                    mainWindow.webContents.executeJavaScript(`
-                        cheatingDaddy.handleShortcut('${shortcutKey}');
-                    `);
+                    sendToRenderer('shortcut-triggered', shortcutKey);
                 } catch (error) {
                     console.error('Error handling next step shortcut:', error);
                 }
@@ -425,22 +422,15 @@ function setupWindowIpcHandlers(mainWindow, sendToRenderer, geminiSessionRef) {
         });
     }
 
-    ipcMain.handle('update-sizes', async event => {
+    ipcMain.handle('update-sizes', async (event, viewName, layoutMode) => {
         try {
             if (mainWindow.isDestroyed()) {
                 return { success: false, error: 'Window has been destroyed' };
             }
 
-            // Get current view and layout mode from renderer
-            let viewName, layoutMode;
-            try {
-                viewName = await event.sender.executeJavaScript('cheatingDaddy.getCurrentView()');
-                layoutMode = await event.sender.executeJavaScript('cheatingDaddy.getLayoutMode()');
-            } catch (error) {
-                console.warn('Failed to get view/layout from renderer, using defaults:', error);
-                viewName = 'main';
-                layoutMode = 'normal';
-            }
+            // Use defaults if not provided
+            viewName = viewName || 'main';
+            layoutMode = layoutMode || 'normal';
 
             console.log('Size update requested for view:', viewName, 'layout:', layoutMode);
 
@@ -478,7 +468,7 @@ function setupWindowIpcHandlers(mainWindow, sendToRenderer, geminiSessionRef) {
             }
 
             const [currentWidth, currentHeight] = mainWindow.getSize();
-            console.log('Current window size:', currentWidth, 'x', currentHeight);
+            // console.log('Current window size:', currentWidth, 'x', currentHeight);
 
             // If currently resizing, the animation will start from current position
             if (windowResizing) {

@@ -1,0 +1,52 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--bg-primary);
+}
+
+.main-content {
+    flex: 1;
+    padding: var(--main-content-padding);
+    overflow-y: auto;
+    background: var(--main-content-background);
+}
+
+.main-content.assistant-view {
+    padding: 12px;
+}
+
+.main-content.onboarding-view {
+    padding: 0;
+    background: transparent;
+}
+
+.main-content.settings-view,
+.main-content.help-view,
+.main-content.history-view {
+    padding: 0;
+}
+
+.view-container {
+    opacity: 1;
+    height: 100%;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+}

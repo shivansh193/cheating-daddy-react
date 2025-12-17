@@ -10,8 +10,21 @@ const storage = require('./storage');
 const geminiSessionRef = { current: null };
 let mainWindow = null;
 
+const path = require('path');
+const isDev = !app.isPackaged;
+
 function createMainWindow() {
     mainWindow = createWindow(sendToRenderer, geminiSessionRef);
+
+    // Load the app
+    if (isDev) {
+        mainWindow.loadURL('http://localhost:3000');
+        // Open DevTools in dev mode
+        mainWindow.webContents.openDevTools({ mode: 'detach' });
+    } else {
+        mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    }
+
     return mainWindow;
 }
 
